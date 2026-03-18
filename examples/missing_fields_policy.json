@@ -1,0 +1,9 @@
+{
+  "document_id": "doc-002",
+  "document_type": "policy",
+  "title": "Vendor Access Policy",
+  "content": "Purpose\nThis policy explains vendor access.\n\nResponsibilities\nSecurity reviews requests.\n\nPolicy Statements\nAccess should be limited.\n\nExceptions\nExceptions require review.",
+  "metadata": {
+    "version": "1.1"
+  }
+}

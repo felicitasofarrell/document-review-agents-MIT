@@ -1,0 +1,11 @@
+{
+  "document_id": "doc-001",
+  "document_type": "policy",
+  "title": "Third-Party Vendor Security Policy",
+  "content": "Purpose\nThis policy defines vendor expectations.\n\nScope\nThis policy applies to all third-party vendors.\n\nResponsibilities\nThe Security Team reviews vendors.\n\nPolicy Statements\nVendors must encrypt sensitive data.\n\nExceptions\nExceptions must be documented.\n\nApproval\nApproved by Security Director.",
+  "metadata": {
+    "owner": "Security Team",
+    "version": "1.0",
+    "effective_date": "2026-03-18"
+  }
+}

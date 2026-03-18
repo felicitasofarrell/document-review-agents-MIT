@@ -1,0 +1,164 @@
+structure_review_task:
+  description: >
+    Review the structure of the document below.
+
+    Document metadata:
+    - document_id: {document_id}
+    - document_type: {document_type}
+    - title: {title}
+
+    Document content:
+    {content}
+
+    Instructions:
+    1. Use the review standard tool first.
+    2. Use the validate_structure tool.
+    3. Return only JSON with this exact shape:
+       {{
+         "findings": [
+           {{
+             "agent": "StructureReviewer",
+             "severity": "low|medium|high|critical",
+             "message": "string",
+             "field_name": "string or null",
+             "suggestion": "string or null"
+           }}
+         ]
+       }}
+    4. If there are no issues, return {{"findings": []}} only.
+  expected_output: >
+    Valid JSON containing only structure findings.
+
+completeness_review_task:
+  description: >
+    Review the document metadata for completeness.
+
+    Document metadata:
+    - document_id: {document_id}
+    - document_type: {document_type}
+    - title: {title}
+    - metadata_json: {metadata_json}
+
+    Instructions:
+    1. Use the review standard tool first.
+    2. Use the check_required_metadata tool.
+    3. Return only JSON with this exact shape:
+       {{
+         "findings": [
+           {{
+             "agent": "CompletenessReviewer",
+             "severity": "low|medium|high|critical",
+             "message": "string",
+             "field_name": "string or null",
+             "suggestion": "string or null"
+           }}
+         ]
+       }}
+    4. If there are no issues, return {{"findings": []}} only.
+  expected_output: >
+    Valid JSON containing only completeness findings.
+
+language_review_task:
+  description: >
+    Review the language of the document for ambiguity, weak accountability, prohibited wording,
+    and risky compliance phrasing.
+
+    Document metadata:
+    - document_id: {document_id}
+    - document_type: {document_type}
+    - title: {title}
+
+    Document content:
+    {content}
+
+    Instructions:
+    1. Use the review standard tool first.
+    2. Use the rule_based_language_check tool.
+    3. Use your own reasoning to identify additional risky or ambiguous language if truly warranted.
+    4. Avoid duplicates when the same issue is already found by the tool.
+    5. Return only JSON with this exact shape:
+       {{
+         "findings": [
+           {{
+             "agent": "LanguageReviewer",
+             "severity": "low|medium|high|critical",
+             "message": "string",
+             "field_name": null,
+             "suggestion": "string or null"
+           }}
+         ]
+       }}
+    6. If there are no issues, return {{"findings": []}} only.
+  expected_output: >
+    Valid JSON containing only language findings.
+
+report_writer_task:
+  description: >
+    Consolidate all findings from the previous reviewers into a single normalized list.
+
+    Your job:
+    1. Merge the structure, completeness, and language findings.
+    2. Remove duplicates.
+    3. Preserve severity and agent attribution.
+    4. Do not invent findings.
+    5. Return only JSON with this exact shape:
+       {{
+         "findings": [
+           {{
+             "agent": "string",
+             "severity": "low|medium|high|critical",
+             "message": "string",
+             "field_name": "string or null",
+             "suggestion": "string or null"
+           }}
+         ],
+         "summary": "short professional summary"
+       }}
+  expected_output: >
+    Valid JSON with normalized findings and a short summary.
+
+supervisor_task:
+  description: >
+    Make the final review decision using the normalized findings and the official review standard.
+
+    Final decision rules:
+    - approved: no material issues
+    - needs_changes: non-critical issues that require revision
+    - escalated: prohibited language, missing critical sections, missing critical metadata, or materially unsafe wording
+
+    Critical sections:
+    - Purpose
+    - Scope
+    - Approval
+
+    Critical metadata:
+    - owner
+    - effective_date
+
+    Document metadata:
+    - document_id: {document_id}
+    - document_type: {document_type}
+
+    Return only JSON with this exact shape:
+    {{
+      "document_id": "{document_id}",
+      "document_type": "{document_type}",
+      "status": "approved|needs_changes|escalated",
+      "requires_human_review": true,
+      "findings": [
+        {{
+          "agent": "string",
+          "severity": "low|medium|high|critical",
+          "message": "string",
+          "field_name": "string or null",
+          "suggestion": "string or null"
+        }}
+      ],
+      "summary": "short professional summary"
+    }}
+
+    Rules for requires_human_review:
+    - false only when status is approved
+    - true when status is needs_changes or escalated
+  expected_output: >
+    Final valid JSON review decision and report.
